@@ -46,3 +46,20 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Flutter generated files
+.dart_tool/
+.packages
+build/
+
+# Android Gradle cache
+android/.gradle/
+android/**/build/
+
+# IDE files
+.idea/
+.vscode/
+
+# Temporary files
+*.log
+.DS_Store
