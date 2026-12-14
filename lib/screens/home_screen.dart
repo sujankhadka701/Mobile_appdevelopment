@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 
-import 'about_screen.dart';
+import '../widgets/about_dialog.dart';
 import '../models/category.dart';
 import '../services/meal_api.dart';
 import 'meal_list_screen.dart';
@@ -46,7 +46,8 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Unable to load categories. Please try again.';
+        _errorMessage =
+            'Unable to load categories. Please try again.';
         _isLoading = false;
       });
     }
@@ -56,7 +57,9 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => MealListScreen(category: category.name),
+        builder: (context) => MealListScreen(
+          category: category.name,
+        ),
       ),
     );
   }
@@ -66,8 +69,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Recipe Explorer',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          'SUJAN KITCHEN',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.2,
+          ),
         ),
         centerTitle: true,
         actions: [
@@ -75,12 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
             tooltip: 'About',
             icon: const Icon(Icons.info_outline),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const AboutScreen(),
-                ),
-              );
+              showAboutAppDialog(context);
             },
           ),
         ],
@@ -91,7 +93,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
     }
 
     if (_errorMessage != null) {
@@ -129,7 +133,10 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.restaurant_menu, size: 55),
+            const Icon(
+              Icons.restaurant_menu,
+              size: 55,
+            ),
             const SizedBox(height: 12),
             const Text('No categories found.'),
             const SizedBox(height: 12),
@@ -153,7 +160,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+              padding: const EdgeInsets.fromLTRB(
+                16,
+                24,
+                16,
+                12,
+              ),
               child: Row(
                 children: [
                   const Expanded(
@@ -177,12 +189,16 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
+            padding: const EdgeInsets.fromLTRB(
+              12,
+              0,
+              12,
+              20,
+            ),
             sliver: SliverGrid(
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
                   final category = _categories[index];
-
                   return _buildCategoryCard(category);
                 },
                 childCount: _categories.length,
@@ -223,9 +239,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      child: Row(
+      child: const Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -249,8 +265,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          const Icon(
+          SizedBox(width: 10),
+          Icon(
             Icons.restaurant_menu_rounded,
             color: Colors.white,
             size: 55,
@@ -278,7 +294,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 category.imageUrl,
                 fit: BoxFit.cover,
                 width: double.infinity,
-                loadingBuilder: (context, child, loadingProgress) {
+                loadingBuilder: (
+                  context,
+                  child,
+                  loadingProgress,
+                ) {
                   if (loadingProgress == null) return child;
 
                   return Container(
@@ -289,7 +309,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   );
                 },
-                errorBuilder: (context, error, stackTrace) {
+                errorBuilder: (
+                  context,
+                  error,
+                  stackTrace,
+                ) {
                   return Container(
                     color: Colors.blue.shade50,
                     alignment: Alignment.center,

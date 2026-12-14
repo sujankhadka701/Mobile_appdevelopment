@@ -14,7 +14,8 @@ class RecipeExplorerApp extends StatefulWidget {
   const RecipeExplorerApp({super.key});
 
   @override
-  State<RecipeExplorerApp> createState() => _RecipeExplorerAppState();
+  State<RecipeExplorerApp> createState() =>
+      _RecipeExplorerAppState();
 }
 
 class _RecipeExplorerAppState extends State<RecipeExplorerApp> {
@@ -48,9 +49,8 @@ class _RecipeExplorerAppState extends State<RecipeExplorerApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Recipe Explorer',
+      title: 'Sujan Kitchen',
       debugShowCheckedModeBanner: false,
-
       themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
 
       // LIGHT THEME
@@ -58,13 +58,13 @@ class _RecipeExplorerAppState extends State<RecipeExplorerApp> {
         useMaterial3: true,
         brightness: Brightness.light,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF26734D),
+          seedColor: const Color(0xFF247BC1),
           brightness: Brightness.light,
         ),
-        scaffoldBackgroundColor: const Color(0xFFFFFBF3),
+        scaffoldBackgroundColor: const Color(0xFFEFF7FF),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFFFFBF3),
-          foregroundColor: Color(0xFF193D2B),
+          backgroundColor: Color(0xFFEFF7FF),
+          foregroundColor: Color(0xFF123B63),
           elevation: 0,
         ),
       ),
@@ -74,17 +74,17 @@ class _RecipeExplorerAppState extends State<RecipeExplorerApp> {
         useMaterial3: true,
         brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF65C995),
+          seedColor: const Color(0xFF64A9E8),
           brightness: Brightness.dark,
         ),
-        scaffoldBackgroundColor: const Color(0xFF121B17),
+        scaffoldBackgroundColor: const Color(0xFF101B29),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF18251E),
+          backgroundColor: Color(0xFF17283B),
           foregroundColor: Colors.white,
           elevation: 0,
         ),
         cardTheme: const CardThemeData(
-          color: Color(0xFF202D26),
+          color: Color(0xFF203449),
         ),
       ),
 
@@ -111,7 +111,8 @@ class MainNavigationScreen extends StatefulWidget {
       _MainNavigationScreenState();
 }
 
-class _MainNavigationScreenState extends State<MainNavigationScreen> {
+class _MainNavigationScreenState
+    extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
 
   final List<Widget> _screens = const [
@@ -121,7 +122,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   final List<String> _titles = [
-    'Recipe Explorer',
+    'Sujan Kitchen',
     'Search Recipes',
     'My Favorites',
   ];
@@ -129,23 +130,30 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _titles[_selectedIndex],
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          IconButton(
-            tooltip: widget.isDarkMode
-                ? 'Switch to Light Mode'
-                : 'Switch to Dark Mode',
-            icon: Icon(
-              widget.isDarkMode ? Icons.light_mode : Icons.dark_mode,
+      // HomeScreen already has its own AppBar.
+      appBar: _selectedIndex == 0
+          ? null
+          : AppBar(
+              title: Text(
+                _titles[_selectedIndex],
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: widget.isDarkMode
+                      ? 'Switch to Light Mode'
+                      : 'Switch to Dark Mode',
+                  icon: Icon(
+                    widget.isDarkMode
+                        ? Icons.light_mode
+                        : Icons.dark_mode,
+                  ),
+                  onPressed: widget.onThemeChanged,
+                ),
+              ],
             ),
-            onPressed: widget.onThemeChanged,
-          ),
-        ],
-      ),
 
       body: IndexedStack(
         index: _selectedIndex,
