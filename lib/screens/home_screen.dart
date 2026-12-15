@@ -53,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _errorMessage = "Kitchen offline! Check your internet connection. "
             "Turn off the emulator's internet to see this message, "
-            "then turn it back on and press Retry.";
+            "then turn on internet.";
         _isLoading = false;
       });
     }
