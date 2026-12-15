@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../widgets/about_dialog.dart';
@@ -7,7 +6,14 @@ import '../services/meal_api.dart';
 import 'meal_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final bool isDarkMode;
+  final VoidCallback onThemeChanged;
+
+  const HomeScreen({
+    super.key,
+    required this.isDarkMode,
+    required this.onThemeChanged,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -17,7 +23,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final MealApi _mealApi = MealApi();
 
   List<Category> _categories = [];
-
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -42,12 +47,11 @@ class _HomeScreenState extends State<HomeScreen> {
         _categories = categories;
         _isLoading = false;
       });
-    } catch (error) {
+    } catch (e) {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage =
-            'Unable to load categories. Please try again.';
+        _errorMessage = 'Unable to load categories. Please try again.';
         _isLoading = false;
       });
     }
@@ -79,11 +83,18 @@ class _HomeScreenState extends State<HomeScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'About',
+            tooltip: widget.isDarkMode
+                ? 'Switch to Light Mode'
+                : 'Switch to Dark Mode',
+            icon: Icon(
+              widget.isDarkMode ? Icons.light_mode : Icons.dark_mode,
+            ),
+            onPressed: widget.onThemeChanged,
+          ),
+          IconButton(
+            tooltip: 'About Sujan Kitchen',
             icon: const Icon(Icons.info_outline),
-            onPressed: () {
-              showAboutAppDialog(context);
-            },
+            onPressed: () => showAboutAppDialog(context),
           ),
         ],
       ),
@@ -103,12 +114,12 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.cloud_off_rounded,
-                size: 58,
-                color: Colors.red.shade300,
+              const Icon(
+                Icons.wifi_off_rounded,
+                size: 55,
+                color: Colors.grey,
               ),
               const SizedBox(height: 16),
               Text(
@@ -116,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 16),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: _loadCategories,
                 icon: const Icon(Icons.refresh),
@@ -129,24 +140,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (_categories.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.restaurant_menu,
-              size: 55,
-            ),
-            const SizedBox(height: 12),
-            const Text('No categories found.'),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _loadCategories,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Refresh'),
-            ),
-          ],
-        ),
+      return const Center(
+        child: Text('No categories available.'),
       );
     }
 
@@ -160,55 +155,38 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                16,
-                24,
-                16,
-                12,
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Explore Categories',
-                      style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                  Text(
+                    'Explore Categories',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                   ),
                   Text(
                     '${_categories.length} categories',
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 13,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
               ),
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              12,
-              0,
-              12,
-              20,
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             sliver: SliverGrid(
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
-                  final category = _categories[index];
-                  return _buildCategoryCard(category);
+                  return _buildCategoryCard(_categories[index]);
                 },
                 childCount: _categories.length,
               ),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.85,
+                crossAxisSpacing: 14,
+                mainAxisSpacing: 14,
+                childAspectRatio: 0.95,
               ),
             ),
           ),
@@ -218,58 +196,95 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildWelcomeBanner() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
+      width: double.infinity,
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFF42A5F5),
-            Color(0xFF1565C0),
-          ],
+        gradient: LinearGradient(
+          colors: isDark
+              ? [
+                  const Color(0xFF7B352D),
+                  const Color(0xFF45201D),
+                ]
+              : [
+                  const Color(0xFFFF8A65),
+                  const Color(0xFFD84315),
+                ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withValues(alpha: 0.22),
+            color: Colors.black.withValues(alpha: 0.12),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
         ],
       ),
-      child: const Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const Text(
+            'WELCOME TO',
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Sujan Kitchen',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Discover amazing recipes, explore new flavors '
+            'and make every meal unforgettable.',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 9,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'Discover Delicious Food!',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Icon(
+                  Icons.favorite,
+                  color: Colors.white,
+                  size: 17,
                 ),
-                SizedBox(height: 8),
+                SizedBox(width: 8),
                 Text(
-                  'Explore recipes and find your next favorite meal.',
+                  'Made with passion',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 14,
-                    height: 1.4,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
-          ),
-          SizedBox(width: 10),
-          Icon(
-            Icons.restaurant_menu_rounded,
-            color: Colors.white,
-            size: 55,
           ),
         ],
       ),
@@ -278,12 +293,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCategoryCard(Category category) {
     return Card(
+      elevation: 2,
       clipBehavior: Clip.antiAlias,
-      elevation: 3,
-      shadowColor: Colors.black.withValues(alpha: 0.12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
       child: InkWell(
         onTap: () => _openCategory(category),
         child: Column(
@@ -293,52 +304,36 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Image.network(
                 category.imageUrl,
                 fit: BoxFit.cover,
-                width: double.infinity,
-                loadingBuilder: (
-                  context,
-                  child,
-                  loadingProgress,
-                ) {
-                  if (loadingProgress == null) return child;
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) {
+                    return child;
+                  }
 
-                  return Container(
-                    color: Colors.blue.shade50,
-                    alignment: Alignment.center,
-                    child: const CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+                  return const Center(
+                    child: CircularProgressIndicator(),
                   );
                 },
-                errorBuilder: (
-                  context,
-                  error,
-                  stackTrace,
-                ) {
-                  return Container(
-                    color: Colors.blue.shade50,
-                    alignment: Alignment.center,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Center(
                     child: Icon(
                       Icons.restaurant,
                       size: 45,
-                      color: Colors.blue.shade300,
+                      color: Colors.grey,
                     ),
                   );
                 },
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 13,
-              ),
+              padding: const EdgeInsets.all(12),
               child: Text(
                 category.name,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontWeight: FontWeight.bold,
                   fontSize: 16,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),

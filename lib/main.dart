@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,8 +13,7 @@ class RecipeExplorerApp extends StatefulWidget {
   const RecipeExplorerApp({super.key});
 
   @override
-  State<RecipeExplorerApp> createState() =>
-      _RecipeExplorerAppState();
+  State<RecipeExplorerApp> createState() => _RecipeExplorerAppState();
 }
 
 class _RecipeExplorerAppState extends State<RecipeExplorerApp> {
@@ -51,6 +49,7 @@ class _RecipeExplorerAppState extends State<RecipeExplorerApp> {
     return MaterialApp(
       title: 'Sujan Kitchen',
       debugShowCheckedModeBanner: false,
+
       themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
 
       // LIGHT THEME
@@ -107,35 +106,35 @@ class MainNavigationScreen extends StatefulWidget {
   });
 
   @override
-  State<MainNavigationScreen> createState() =>
-      _MainNavigationScreenState();
+  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
-class _MainNavigationScreenState
-    extends State<MainNavigationScreen> {
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
-
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    SearchScreen(),
-    FavoritesScreen(),
-  ];
-
-  final List<String> _titles = [
-    'Sujan Kitchen',
-    'Search Recipes',
-    'My Favorites',
-  ];
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> screens = [
+      HomeScreen(
+        isDarkMode: widget.isDarkMode,
+        onThemeChanged: widget.onThemeChanged,
+      ),
+      const SearchScreen(),
+      const FavoritesScreen(),
+    ];
+
+    final List<String> titles = [
+      'Sujan Kitchen',
+      'Search Recipes',
+      'My Favorites',
+    ];
+
     return Scaffold(
-      // HomeScreen already has its own AppBar.
       appBar: _selectedIndex == 0
           ? null
           : AppBar(
               title: Text(
-                _titles[_selectedIndex],
+                titles[_selectedIndex],
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                 ),
@@ -146,20 +145,16 @@ class _MainNavigationScreenState
                       ? 'Switch to Light Mode'
                       : 'Switch to Dark Mode',
                   icon: Icon(
-                    widget.isDarkMode
-                        ? Icons.light_mode
-                        : Icons.dark_mode,
+                    widget.isDarkMode ? Icons.light_mode : Icons.dark_mode,
                   ),
                   onPressed: widget.onThemeChanged,
                 ),
               ],
             ),
-
       body: IndexedStack(
         index: _selectedIndex,
-        children: _screens,
+        children: screens,
       ),
-
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
