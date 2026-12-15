@@ -51,7 +51,9 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Unable to load categories. Please try again.';
+        _errorMessage = "Kitchen offline! Check your internet connection. "
+            "Turn off the emulator's internet to see this message, "
+            "then turn it back on and press Retry.";
         _isLoading = false;
       });
     }
@@ -131,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ElevatedButton.icon(
                 onPressed: _loadCategories,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Try Again'),
+                label: const Text('Retry'),
               ),
             ],
           ),
